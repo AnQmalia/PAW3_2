@@ -8,9 +8,9 @@
 
     const token = tokenInput.value.trim();
 
-    fetch("https://www.ncei.noaa.gov/cdo-web/api/v2/stations", {
+    fetch("http://localhost:3000/api/stations?limit=100", {
       headers: {
-        token: token,
+        "x-noaa-token": token,
       },
     })
       .then(function (response) {
