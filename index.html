@@ -3,13 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>repl.it</title>
+    <title>NOAA CDO API - Endpointy</title>
   </head>
   <body>
     <div>
-      <form id="stationsForm">
-        Podaj token: <input id="token" type="password" required />
-        <button type="submit">Pobierz stacje</button>
+      <form id="noaaForm">
+        <label>
+          Token:
+          <input id="token" type="password" required />
+        </label>
+
+        <label>
+          Endpoint:
+          <select id="endpoint">
+            <option value="/datasets">/datasets</option>
+            <option value="/datacategories">/datacategories</option>
+            <option value="/datatypes">/datatypes</option>
+            <option value="/locationcategories">/locationcategories</option>
+            <option value="/locations">/locations</option>
+            <option value="/data">/data</option>
+          </select>
+        </label>
+
+        <label>
+          Parametry query (np.
+          datasetid=GHCND&startdate=2023-01-01&enddate=2023-01-05):
+          <input id="queryParams" type="text" placeholder="limit=25" />
+        </label>
+
+        <button type="submit">Pobierz dane</button>
       </form>
     </div>
     <div id="answer"></div>
