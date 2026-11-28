@@ -1,96 +1,22 @@
 (function () {
-  const answer = document.getElementById("answer");
-  const noaaForm = document.getElementById("noaaForm");
+  const form = document.getElementById("noaaForm");
   const tokenInput = document.getElementById("token");
   const endpointSelect = document.getElementById("endpoint");
-  const queryParamsInput = document.getElementById("queryParams");
+  const paramsInput = document.getElementById("params");
+  const answer = document.getElementById("answer");
 
-  const allowedEndpoints = [
-    "/datasets",
-    "/datacategories",
-    "/datatypes",
-    "/locationcategories",
-    "/locations",
-    "/data",
-  ];
-
-  function buildUrl(endpoint, rawParams) {
-    const params = new URLSearchParams(rawParams.trim());
-    if (!params.has("limit")) {
-      params.set("limit", "25");
-    }
-    const qs = params.toString();
-    return `http://localhost:3000/api/noaa?endpoint=${encodeURIComponent(endpoint)}${qs ? `&${encodeURIComponent(qs)}` : ""}`;
-  }
-
-  function renderTable(endpoint, items) {
-    if (endpoint === "/data") {
-      let html = `
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Data Type</th>
-              <th>Station</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      items.forEach(function (row) {
-        html += `
-          <tr>
-            <td>${row.date ?? "-"}</td>
-            <td>${row.datatype ?? "-"}</td>
-            <td>${row.station ?? "-"}</td>
-            <td>${row.value ?? "-"}</td>
-          </tr>
-        `;
-      });
-
-      return html + "</tbody></table>";
-    }
-
-    let html = `
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Min Date</th>
-            <th>Max Date</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
-    items.forEach(function (item) {
-      html += `
-        <tr>
-          <td>${item.id ?? "-"}</td>
-          <td>${item.name ?? "-"}</td>
-          <td>${item.mindate ?? "-"}</td>
-          <td>${item.maxdate ?? "-"}</td>
-        </tr>
-      `;
-    });
-
-    return html + "</tbody></table>";
-  }
-
-  noaaForm.addEventListener("submit", function (event) {
+  form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const token = tokenInput.value.trim();
     const endpoint = endpointSelect.value;
-    const rawParams = queryParamsInput.value;
+    const rawParams = paramsInput.value.trim().replace(/^\?/, "");
 
-    if (!token || !allowedEndpoints.includes(endpoint)) return;
+    if (!token) return;
 
-    answer.innerHTML = "<p>Ładowanie danych...</p>";
+    const url = `http://localhost:3000/api/noaa?endpoint=${encodeURIComponent(endpoint)}${rawParams ? `&qs=${encodeURIComponent(rawParams)}` : ""}`;
 
-    fetch(buildUrl(endpoint, rawParams), {
+    fetch(url, {
       headers: {
         "x-noaa-token": token,
       },
@@ -107,15 +33,31 @@
 
         const items = data?.results || [];
         if (items.length === 0) {
-          answer.innerHTML = "<p>Brak wyników dla podanych parametrów.</p>";
+          answer.innerHTML = "<p>Brak wyników.</p>";
           return;
         }
 
-        answer.innerHTML = renderTable(endpoint, items);
+        const keys = Object.keys(items[0]);
+        let html = "<table><thead><tr>";
+        keys.forEach(function (key) {
+          html += `<th>${key}</th>`;
+        });
+        html += "</tr></thead><tbody>";
+
+        items.forEach(function (item) {
+          html += "<tr>";
+          keys.forEach(function (key) {
+            html += `<td>${item[key] ?? "-"}</td>`;
+          });
+          html += "</tr>";
+        });
+
+        html += "</tbody></table>";
+        answer.innerHTML = html;
       })
       .catch(function (error) {
         console.error(error);
-        answer.innerHTML = "<p>Wystąpił błąd połączenia.</p>";
+        answer.innerHTML = "<p>Błąd połączenia.</p>";
       });
   });
 })();

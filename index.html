@@ -3,37 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>NOAA CDO API - Endpointy</title>
+    <title>NOAA CDO API - Parametry</title>
   </head>
   <body>
-    <div>
-      <form id="noaaForm">
-        <label>
-          Token:
-          <input id="token" type="password" required />
-        </label>
-
-        <label>
-          Endpoint:
-          <select id="endpoint">
-            <option value="/datasets">/datasets</option>
-            <option value="/datacategories">/datacategories</option>
-            <option value="/datatypes">/datatypes</option>
-            <option value="/locationcategories">/locationcategories</option>
-            <option value="/locations">/locations</option>
-            <option value="/data">/data</option>
-          </select>
-        </label>
-
-        <label>
-          Parametry query (np.
-          datasetid=GHCND&startdate=2023-01-01&enddate=2023-01-05):
-          <input id="queryParams" type="text" placeholder="limit=25" />
-        </label>
-
-        <button type="submit">Pobierz dane</button>
-      </form>
-    </div>
+    <form id="noaaForm">
+      <label>
+        Token:
+        <input id="token" type="password" required />
+      </label>
+      <label>
+        Endpoint:
+        <select id="endpoint">
+          <option value="/data">/data</option>
+          <option value="/stations">/stations</option>
+          <option value="/datasets">/datasets</option>
+          <option value="/datacategories">/datacategories</option>
+          <option value="/datatypes">/datatypes</option>
+          <option value="/locationcategories">/locationcategories</option>
+          <option value="/locations">/locations</option>
+        </select>
+      </label>
+      <label>
+        Parametry:
+        <input
+          id="params"
+          type="text"
+          value="datasetid=GHCND&locationid=ZIP:28801&startdate=2010-05-01&enddate=2010-05-01"
+        />
+      </label>
+      <button type="submit">Pobierz</button>
+    </form>
     <div id="answer"></div>
     <script src="script.js"></script>
   </body>
