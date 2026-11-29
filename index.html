@@ -47,6 +47,27 @@
       Pobierz datasety i wykres
     </button>
 
+    <form id="multiDateForm">
+      <label>
+        datasetid:
+        <input id="datasetidInput" type="text" value="GHCND" required />
+      </label>
+      <label>
+        locationid:
+        <input id="locationidInput" type="text" value="ZIP:28801" required />
+      </label>
+      <label>
+        Lista dat (oddzielone przecinkiem):
+        <input
+          id="datesInput"
+          type="text"
+          value="2010-05-01, 2010-05-02, 2010-05-03"
+          required
+        />
+      </label>
+      <button type="submit">Pobierz dla dat</button>
+    </form>
+
     <div id="answer"></div>
     <canvas id="decadesChart"></canvas>
     <script src="script.js"></script>

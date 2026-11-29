@@ -6,6 +6,10 @@
   const stateFilterForm = document.getElementById("stateFilterForm");
   const stateInput = document.getElementById("stateInput");
   const datasetsChartBtn = document.getElementById("datasetsChartBtn");
+  const multiDateForm = document.getElementById("multiDateForm");
+  const datasetidInput = document.getElementById("datasetidInput");
+  const locationidInput = document.getElementById("locationidInput");
+  const datesInput = document.getElementById("datesInput");
   const answer = document.getElementById("answer");
   const chartCanvas = document.getElementById("decadesChart");
 
@@ -248,6 +252,93 @@
       .catch(function (error) {
         console.error(error);
         answer.innerHTML = "<p>Błąd połączenia.</p>";
+      });
+  });
+
+  multiDateForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const token = tokenInput.value.trim();
+    const datasetid = datasetidInput.value.trim();
+    const locationid = locationidInput.value.trim();
+    const dates = datesInput.value
+      .split(",")
+      .map(function (d) {
+        return d.trim();
+      })
+      .filter(Boolean);
+
+    if (!token || !datasetid || !locationid || dates.length === 0) return;
+
+    const requests = dates.map(function (date) {
+      const qs = `datasetid=${encodeURIComponent(datasetid)}&locationid=${encodeURIComponent(locationid)}&startdate=${encodeURIComponent(date)}&enddate=${encodeURIComponent(date)}&limit=1000`;
+      const url = `http://localhost:3000/api/noaa?endpoint=${encodeURIComponent("/data")}&qs=${encodeURIComponent(qs)}`;
+
+      return fetch(url, {
+        headers: {
+          "x-noaa-token": token,
+        },
+      }).then(function (response) {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+      });
+    });
+
+    Promise.all(requests)
+      .then(function (responses) {
+        const allRows = [];
+        responses.forEach(function (data) {
+          const results = data?.results || [];
+          results.forEach(function (item) {
+            allRows.push(item);
+          });
+        });
+
+        allRows.sort(function (a, b) {
+          const dateA = String(a.date || "");
+          const dateB = String(b.date || "");
+          return dateA.localeCompare(dateB);
+        });
+
+        if (allRows.length === 0) {
+          answer.innerHTML = "<p>Brak wyników.</p>";
+          return;
+        }
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Datatype</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        allRows.forEach(function (row) {
+          const dateVal = row.date ?? "-";
+          const datatypeVal = row.datatype ?? "-";
+          const valueVal = row.value ?? "-";
+
+          html += `
+            <tr>
+              <td>${dateVal}</td>
+              <td>${datatypeVal}</td>
+              <td>${valueVal}</td>
+            </tr>
+          `;
+        });
+
+        html += "</tbody></table>";
+        answer.innerHTML = html;
+      })
+      .catch(function (error) {
+        console.error(error);
+        answer.innerHTML = `<p>Błąd pobierania: ${error.message || "Błąd połączenia."}</p>`;
       });
   });
 })();
