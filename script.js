@@ -5,7 +5,11 @@
   const paramsInput = document.getElementById("params");
   const stateFilterForm = document.getElementById("stateFilterForm");
   const stateInput = document.getElementById("stateInput");
+  const datasetsChartBtn = document.getElementById("datasetsChartBtn");
   const answer = document.getElementById("answer");
+  const chartCanvas = document.getElementById("decadesChart");
+
+  let decadesChartInstance = null;
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -143,6 +147,103 @@
 
         html += "</tbody></table>";
         answer.innerHTML = html;
+      })
+      .catch(function (error) {
+        console.error(error);
+        answer.innerHTML = "<p>Błąd połączenia.</p>";
+      });
+  });
+
+  datasetsChartBtn.addEventListener("click", function () {
+    const token = tokenInput.value.trim();
+    if (!token) return;
+
+    const qs = "limit=1000";
+    const url = `http://localhost:3000/api/noaa?endpoint=${encodeURIComponent("/datasets")}&qs=${encodeURIComponent(qs)}`;
+
+    fetch(url, {
+      headers: {
+        "x-noaa-token": token,
+      },
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          answer.innerHTML = `<p>Błąd HTTP: ${response.status}</p>`;
+          return null;
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+
+        const datasets = data?.results || [];
+        if (datasets.length === 0) {
+          answer.innerHTML = "<p>Brak wyników.</p>";
+          return;
+        }
+
+        const decadeCounts = {};
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>mindate</th>
+                <th>maxdate</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        datasets.forEach(function (ds) {
+          const id = ds.id ?? "-";
+          const name = ds.name ?? "-";
+          const mindate = ds.mindate ?? "-";
+          const maxdate = ds.maxdate ?? "-";
+
+          html += `
+            <tr>
+              <td>${id}</td>
+              <td>${name}</td>
+              <td>${mindate}</td>
+              <td>${maxdate}</td>
+            </tr>
+          `;
+
+          const yearMatch = String(mindate).match(/^(\d{4})/);
+          if (yearMatch) {
+            const year = Number(yearMatch[1]);
+            const decadeStart = Math.floor(year / 10) * 10;
+            const decadeLabel = `${decadeStart}s`;
+            decadeCounts[decadeLabel] = (decadeCounts[decadeLabel] || 0) + 1;
+          }
+        });
+
+        html += "</tbody></table>";
+        answer.innerHTML = html;
+
+        const sortedDecades = Object.keys(decadeCounts).sort();
+        const counts = sortedDecades.map(function (label) {
+          return decadeCounts[label];
+        });
+
+        if (decadesChartInstance) {
+          decadesChartInstance.destroy();
+        }
+
+        decadesChartInstance = new Chart(chartCanvas, {
+          type: "bar",
+          data: {
+            labels: sortedDecades,
+            datasets: [
+              {
+                label: "Liczba datasetów według dekady rozpoczęcia (mindate)",
+                data: counts,
+              },
+            ],
+          },
+        });
       })
       .catch(function (error) {
         console.error(error);

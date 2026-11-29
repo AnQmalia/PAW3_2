@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>NOAA CDO API - Parametry</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
     <form id="noaaForm">
@@ -42,7 +43,12 @@
       <button type="submit">Szukaj</button>
     </form>
 
+    <button id="datasetsChartBtn" type="button">
+      Pobierz datasety i wykres
+    </button>
+
     <div id="answer"></div>
+    <canvas id="decadesChart"></canvas>
     <script src="script.js"></script>
   </body>
 </html>
